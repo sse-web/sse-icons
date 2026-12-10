@@ -36,6 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = (await res.json()) as AuthStateResponse;
       setAuth(data);
 
+      // Only triggers if server explicitly has NEXT_PUBLIC_AUTO_SSO="true"
       if (
         !data.loggedIn &&
         data.autoSsoEligible &&

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { TopNav } from "@/components/TopNav";
 
 export const metadata: Metadata = {
-  title: "SSE Icons — Versioned SVG Registry, Optimizer & Multi-Format Exporter",
+  title: "SSE Icons — Versioned SVG Studio, Collections & Multi-Format Exporter",
   description:
-    "Browse optimized SVG icons by category and tags, inspect SemVer version history, and download in SVG, WebP, PNG, AVIF, JPG, ICO, or All-Formats ZIP at any size.",
+    "Browse optimized SVG icon packs (vscode:, material-ui:, developer-icons:), inspect SemVer versions, and export SVG, WebP, PNG, AVIF, JPG, ICO, or All-Formats ZIP.",
 };
 
 export default function RootLayout({
@@ -20,8 +20,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <TopNav />
-            {children}
+            <AppShell>{children}</AppShell>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -11,6 +11,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Globe,
   History,
   Link2,
   Loader2,
@@ -19,6 +20,7 @@ import {
   Unlock,
   X,
 } from "lucide-react";
+import { SearchableSelectCombobox } from "@/components/SearchableCombobox";
 import { SvgPreview } from "@/components/SvgPreview";
 import {
   EXPORT_FORMAT_META,
@@ -75,7 +77,6 @@ export function IconDownloadStudio({
   );
   const [backdrop, setBackdrop] = useState<"checker" | "dark" | "light">("checker");
 
-  // Export & Photo customization controls
   const [format, setFormat] = useState<ExportFormat>("svg");
   const [unit, setUnit] = useState<SizeUnit>("px");
   const [widthInput, setWidthInput] = useState<number>(256);
@@ -90,11 +91,11 @@ export function IconDownloadStudio({
   const [bgMode, setBgMode] = useState<"transparent" | "solid">("transparent");
   const [bgColor, setBgColor] = useState<string>("#090c12");
   const [tintEnabled, setTintEnabled] = useState<boolean>(false);
-  const [tintColor, setTintColor] = useState<string>("#3b82f6");
+  const [tintColor, setTintColor] = useState<string>("#6366f1");
 
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const [copiedType, setCopiedType] = useState<"svg" | "jsx" | null>(null);
+  const [copiedType, setCopiedType] = useState<"svg" | "jsx" | "id" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -240,12 +241,15 @@ export function IconDownloadStudio({
     }
   }
 
-  async function handleCopyCode(kind: "svg" | "jsx") {
-    if (!icon || !activeVersionObj || isDeprecatedBlocked) return;
+  async function handleCopy(kind: "svg" | "jsx" | "id") {
+    if (!icon || !activeVersionObj) return;
+    if (kind !== "id" && isDeprecatedBlocked) return;
     const text =
-      kind === "svg"
-        ? activeVersionObj.svg
-        : svgToJsx(activeVersionObj.svg, icon.name);
+      kind === "id"
+        ? icon.qualifiedId
+        : kind === "svg"
+          ? activeVersionObj.svg
+          : svgToJsx(activeVersionObj.svg, icon.name);
     await navigator.clipboard.writeText(text).catch(() => {});
     setCopiedType(kind);
     window.setTimeout(() => setCopiedType(null), 1800);
@@ -253,8 +257,8 @@ export function IconDownloadStudio({
 
   if (loading) {
     return (
-      <div className="ic-card flex items-center justify-center gap-2 rounded-3xl py-24 text-xs ic-text-muted">
-        <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+      <div className="ic-card-solid flex items-center justify-center gap-2 rounded-3xl py-24 text-xs ic-text-muted">
+        <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
         Loading icon studio...
       </div>
     );
@@ -262,7 +266,7 @@ export function IconDownloadStudio({
 
   if (loadError || !icon || !activeVersionObj) {
     return (
-      <div className="ic-card space-y-3 rounded-3xl p-8 text-center">
+      <div className="ic-card-solid space-y-3 rounded-3xl p-8 text-center">
         <AlertTriangle className="mx-auto h-9 w-9 text-amber-400" />
         <p className="ic-text-primary text-sm font-bold">
           {loadError || "Icon not found."}
@@ -280,8 +284,14 @@ export function IconDownloadStudio({
     );
   }
 
+  const unitOptions = SIZE_UNITS.map((u) => ({
+    value: u.id,
+    label: u.label,
+    hint: u.hint,
+  }));
+
   return (
-    <div className="ic-card overflow-hidden rounded-3xl shadow-2xl">
+    <div className="ic-card-solid overflow-hidden rounded-3xl shadow-2xl">
       {/* Header */}
       <div className="ic-divider flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div className="min-w-0 space-y-1">
@@ -289,10 +299,20 @@ export function IconDownloadStudio({
             <h2 className="ic-text-primary truncate text-lg font-black">
               {icon.name}
             </h2>
-            <code className="ic-inset ic-text-muted rounded-lg px-2 py-0.5 font-mono text-[11px]">
-              /{icon.slug}
-            </code>
-            <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-blue-400">
+            <button
+              type="button"
+              onClick={() => void handleCopy("id")}
+              title="Copy qualified icon ID"
+              className="ic-inset inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-400 hover:border-indigo-500"
+            >
+              {icon.qualifiedId}
+              {copiedType === "id" ? (
+                <Check className="h-3 w-3 text-emerald-400" />
+              ) : (
+                <Copy className="h-2.5 w-2.5 opacity-70" />
+              )}
+            </button>
+            <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-400">
               v{activeVersionObj.version}
             </span>
             {icon.deprecated && (
@@ -303,7 +323,15 @@ export function IconDownloadStudio({
             )}
           </div>
           <div className="ic-text-muted flex flex-wrap items-center gap-2 text-[11px]">
-            <span>{icon.category}</span>
+            <Link
+              href={`/icons?collection=${encodeURIComponent(icon.collection)}`}
+              onClick={onClose}
+              className="font-mono font-semibold text-indigo-400 hover:underline"
+            >
+              {icon.collection}:
+            </Link>
+            <span>·</span>
+            <span>{icon.categories.join(", ")}</span>
             <span>·</span>
             <span>{icon.downloads} downloads</span>
             {activeVersionObj.savedPercent > 0 && (
@@ -319,10 +347,21 @@ export function IconDownloadStudio({
         </div>
 
         <div className="flex items-center gap-2">
+          {icon.url && (
+            <a
+              href={icon.url}
+              target="_blank"
+              rel="noreferrer"
+              className="ic-inset ic-text-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold hover:border-indigo-500 hover:text-indigo-400"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Website</span>
+            </a>
+          )}
           {isModal && (
             <Link
               href={`/icons/${encodeURIComponent(icon.slug)}`}
-              className="ic-inset ic-text-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold hover:border-blue-500 hover:text-blue-400"
+              className="ic-inset ic-text-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold hover:border-indigo-500 hover:text-indigo-400"
             >
               Full Page
               <ExternalLink className="h-3 w-3" />
@@ -356,7 +395,7 @@ export function IconDownloadStudio({
             <Link
               href={`/icons/${encodeURIComponent(icon.replacementSlug)}`}
               onClick={onClose}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500"
             >
               Use /{icon.replacementSlug}
               <ExternalLink className="h-3.5 w-3.5" />
@@ -367,9 +406,8 @@ export function IconDownloadStudio({
 
       {/* Main 2-Column Studio Body */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Pane: Live Preview + Tags + Version History */}
+        {/* Left Pane: Preview + Tags + SemVer History */}
         <div className="ic-divider space-y-5 border-b p-5 lg:col-span-5 lg:border-b-0 lg:border-r">
-          {/* Backdrop Switcher + Preview Stage */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-[11px]">
               <span className="ic-text-muted font-bold uppercase tracking-wider">
@@ -383,8 +421,8 @@ export function IconDownloadStudio({
                     onClick={() => setBackdrop(b)}
                     className={`rounded-lg px-2.5 py-1 text-[10px] font-bold capitalize transition ${
                       backdrop === b
-                        ? "bg-blue-600 text-white"
-                        : "ic-text-muted hover:text-blue-400"
+                        ? "bg-indigo-600 text-white"
+                        : "ic-text-muted hover:text-indigo-400"
                     }`}
                   >
                     {b}
@@ -394,11 +432,11 @@ export function IconDownloadStudio({
             </div>
 
             <div
-              className={`ic-divider flex h-56 items-center justify-center rounded-2xl border p-6 ${
+              className={`ic-divider flex h-52 items-center justify-center rounded-2xl border p-6 ${
                 backdrop === "checker"
                   ? "ic-checker"
                   : backdrop === "dark"
-                    ? "bg-[#05070b]"
+                    ? "bg-[#050811]"
                     : "bg-white"
               }`}
             >
@@ -408,17 +446,16 @@ export function IconDownloadStudio({
                 background={bgMode === "solid" ? bgColor : undefined}
                 paddingPercent={padding}
                 borderRadiusPercent={radius}
-                className="h-36 w-36 shadow-sm"
+                className="h-32 w-32 shadow-sm"
               />
             </div>
 
-            {/* Quick Copy Buttons */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={isDeprecatedBlocked}
-                onClick={() => void handleCopyCode("svg")}
-                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition hover:border-blue-500 disabled:opacity-40"
+                onClick={() => void handleCopy("svg")}
+                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition hover:border-indigo-500 disabled:opacity-40"
               >
                 {copiedType === "svg" ? (
                   <>
@@ -427,7 +464,7 @@ export function IconDownloadStudio({
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-blue-400" />
+                    <Copy className="h-3.5 w-3.5 text-indigo-400" />
                     Copy SVG
                   </>
                 )}
@@ -436,8 +473,8 @@ export function IconDownloadStudio({
               <button
                 type="button"
                 disabled={isDeprecatedBlocked}
-                onClick={() => void handleCopyCode("jsx")}
-                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition hover:border-blue-500 disabled:opacity-40"
+                onClick={() => void handleCopy("jsx")}
+                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition hover:border-indigo-500 disabled:opacity-40"
               >
                 {copiedType === "jsx" ? (
                   <>
@@ -446,7 +483,7 @@ export function IconDownloadStudio({
                   </>
                 ) : (
                   <>
-                    <Code2 className="h-3.5 w-3.5 text-blue-400" />
+                    <Code2 className="h-3.5 w-3.5 text-indigo-400" />
                     Copy JSX
                   </>
                 )}
@@ -463,27 +500,29 @@ export function IconDownloadStudio({
           {icon.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {icon.tags.map((t) => (
-                <span
+                <Link
                   key={t}
-                  className="ic-inset ic-text-muted rounded-lg px-2 py-0.5 font-mono text-[10px]"
+                  href={`/icons?tag=${encodeURIComponent(t)}`}
+                  onClick={onClose}
+                  className="ic-inset ic-text-muted rounded-lg px-2 py-0.5 font-mono text-[10px] hover:border-indigo-500 hover:text-indigo-400"
                 >
                   #{t}
-                </span>
+                </Link>
               ))}
             </div>
           )}
 
-          {/* Version History Switcher (Access All Previous Icons!) */}
+          {/* SemVer Version Switcher */}
           <div className="space-y-2">
             <div className="ic-text-muted flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
-                <History className="h-3.5 w-3.5 text-blue-400" />
+                <History className="h-3.5 w-3.5 text-indigo-400" />
                 Versions ({icon.versions.length})
               </span>
-              <span>SemVer History</span>
+              <span>All Releases</span>
             </div>
 
-            <div className="ic-inset ic-divider max-h-56 divide-y overflow-y-auto rounded-2xl">
+            <div className="ic-inset ic-divider max-h-52 divide-y overflow-y-auto rounded-2xl">
               {icon.versions.map((v, idx) => {
                 const isSelected = v.version === activeVersionObj.version;
                 return (
@@ -492,7 +531,7 @@ export function IconDownloadStudio({
                     type="button"
                     onClick={() => setSelectedVersion(v.version)}
                     className={`ic-row flex w-full items-center justify-between gap-2.5 px-3 py-2.5 text-left transition ${
-                      isSelected ? "bg-blue-500/15" : ""
+                      isSelected ? "bg-indigo-500/15" : ""
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -524,9 +563,8 @@ export function IconDownloadStudio({
                         </div>
                       </div>
                     </div>
-
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-blue-400" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
                     )}
                   </button>
                 );
@@ -535,7 +573,7 @@ export function IconDownloadStudio({
           </div>
         </div>
 
-        {/* Right Pane: Format, Size/Units & Photo Customization Controls */}
+        {/* Right Pane: Export Format, Unit/Size & Image Customization */}
         <div className="space-y-5 p-5 lg:col-span-7">
           {downloadError && (
             <div className="flex items-start gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-400">
@@ -544,7 +582,7 @@ export function IconDownloadStudio({
             </div>
           )}
 
-          {/* 1. Export Format Selector */}
+          {/* 1. Export Format */}
           <div className="space-y-2">
             <label className="ic-text-secondary block text-xs font-extrabold">
               1. Output Format
@@ -561,8 +599,8 @@ export function IconDownloadStudio({
                       f.isBundle ? "col-span-2" : ""
                     } ${
                       active
-                        ? "border-blue-500 bg-blue-500/15"
-                        : "ic-inset hover:border-blue-500/50"
+                        ? "border-indigo-500 bg-indigo-500/15"
+                        : "ic-inset hover:border-indigo-500/50"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -570,7 +608,7 @@ export function IconDownloadStudio({
                         {f.label}
                       </span>
                       {f.isBundle && (
-                        <Archive className="h-3.5 w-3.5 text-blue-400" />
+                        <Archive className="h-3.5 w-3.5 text-indigo-400" />
                       )}
                     </div>
                     <div className="ic-text-muted truncate text-[10px]">
@@ -582,7 +620,7 @@ export function IconDownloadStudio({
             </div>
           </div>
 
-          {/* 2. Size & Unit Controls (px, rem, em, pt, in, cm, mm) */}
+          {/* 2. Size & Unit */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="ic-text-secondary text-xs font-extrabold">
@@ -604,7 +642,7 @@ export function IconDownloadStudio({
                   step="any"
                   value={widthInput}
                   onChange={(e) => handleWidthChange(Number(e.target.value))}
-                  className="ic-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                  className="ic-input w-full rounded-xl px-3 py-2.5 font-mono text-xs"
                 />
               </div>
 
@@ -616,8 +654,8 @@ export function IconDownloadStudio({
                   <button
                     type="button"
                     onClick={() => setAspectLocked((v) => !v)}
-                    title={aspectLocked ? "Unlock aspect ratio" : "Lock aspect ratio"}
-                    className="text-blue-400 hover:underline"
+                    title={aspectLocked ? "Unlock ratio" : "Lock ratio"}
+                    className="text-indigo-400 hover:underline"
                   >
                     {aspectLocked ? (
                       <Lock className="h-3 w-3" />
@@ -632,7 +670,7 @@ export function IconDownloadStudio({
                   step="any"
                   value={heightInput}
                   onChange={(e) => handleHeightChange(Number(e.target.value))}
-                  className="ic-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                  className="ic-input w-full rounded-xl px-3 py-2.5 font-mono text-xs"
                 />
               </div>
 
@@ -640,37 +678,28 @@ export function IconDownloadStudio({
                 <label className="ic-text-muted mb-1 block text-[10px] font-bold uppercase">
                   Unit
                 </label>
-                <select
+                <SearchableSelectCombobox
                   value={unit}
-                  onChange={(e) => setUnit(e.target.value as SizeUnit)}
-                  className="ic-input w-full rounded-xl px-3 py-2 font-mono text-xs font-bold"
-                >
-                  {SIZE_UNITS.map((u) => (
-                    <option
-                      key={u.id}
-                      value={u.id}
-                      className="bg-slate-900 text-white"
-                    >
-                      {u.label}
-                    </option>
-                  ))}
-                </select>
+                  options={unitOptions}
+                  searchPlaceholder="Unit..."
+                  onChange={(val) => setUnit(val as SizeUnit)}
+                />
               </div>
 
               <div>
                 <label className="ic-text-muted mb-1 block text-[10px] font-bold uppercase">
-                  Density / Scale
+                  Density
                 </label>
-                <div className="ic-inset grid grid-cols-3 rounded-xl p-0.5">
+                <div className="ic-inset grid h-[40px] grid-cols-3 rounded-xl p-0.5">
                   {[1, 2, 3].map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => setScale(s)}
-                      className={`rounded-lg py-1.5 font-mono text-[11px] font-bold transition ${
+                      className={`rounded-lg font-mono text-[11px] font-bold transition ${
                         scale === s
-                          ? "bg-blue-600 text-white"
-                          : "ic-text-muted hover:text-blue-400"
+                          ? "bg-indigo-600 text-white"
+                          : "ic-text-muted hover:text-indigo-400"
                       }`}
                     >
                       {s}x
@@ -680,11 +709,10 @@ export function IconDownloadStudio({
               </div>
             </div>
 
-            {/* Extra unit settings for rem/em or physical print units */}
             {(unit === "rem" || unit === "em") && (
               <div className="ic-inset flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs">
                 <span className="ic-text-muted">
-                  Base root font-size (1 {unit} = {rootFontSize}px)
+                  Root font-size (1 {unit} = {rootFontSize}px)
                 </span>
                 <input
                   type="number"
@@ -699,7 +727,7 @@ export function IconDownloadStudio({
 
             {(unit === "in" || unit === "cm" || unit === "mm" || unit === "pt") && (
               <div className="ic-inset flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs">
-                <span className="ic-text-muted">Print Resolution (DPI)</span>
+                <span className="ic-text-muted">Print DPI</span>
                 <div className="flex items-center gap-1.5">
                   {[72, 96, 150, 300].map((d) => (
                     <button
@@ -708,7 +736,7 @@ export function IconDownloadStudio({
                       onClick={() => setDpi(d)}
                       className={`rounded-lg px-2 py-1 font-mono text-[11px] font-bold ${
                         dpi === d
-                          ? "bg-blue-600 text-white"
+                          ? "bg-indigo-600 text-white"
                           : "ic-card ic-text-secondary"
                       }`}
                     >
@@ -719,7 +747,6 @@ export function IconDownloadStudio({
               </div>
             )}
 
-            {/* Quick Pixel Presets */}
             <div className="flex flex-wrap gap-1.5">
               {QUICK_PIXEL_SIZES.map((sz) => (
                 <button
@@ -732,8 +759,8 @@ export function IconDownloadStudio({
                   }}
                   className={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold transition ${
                     unit === "px" && widthInput === sz && heightInput === sz
-                      ? "border-blue-500 bg-blue-500/15 text-blue-400"
-                      : "ic-inset ic-text-muted hover:border-blue-500/50"
+                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-400"
+                      : "ic-inset ic-text-muted hover:border-indigo-500/50"
                   }`}
                 >
                   {sz}px
@@ -742,7 +769,7 @@ export function IconDownloadStudio({
             </div>
           </div>
 
-          {/* 3. Photo & Styling Options */}
+          {/* 3. Photo & Styling */}
           <div className="space-y-3">
             <label className="ic-text-secondary block text-xs font-extrabold">
               3. Image Customization
@@ -760,7 +787,7 @@ export function IconDownloadStudio({
                   max={35}
                   value={padding}
                   onChange={(e) => setPadding(Number(e.target.value))}
-                  className="w-full accent-blue-500"
+                  className="w-full accent-indigo-500"
                 />
               </div>
 
@@ -777,11 +804,10 @@ export function IconDownloadStudio({
                   max={50}
                   value={radius}
                   onChange={(e) => setRadius(Number(e.target.value))}
-                  className="w-full accent-blue-500"
+                  className="w-full accent-indigo-500"
                 />
               </div>
 
-              {/* Background Fill */}
               <div className="ic-inset space-y-2 rounded-xl p-3">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="ic-text-secondary font-semibold">
@@ -793,7 +819,7 @@ export function IconDownloadStudio({
                       onClick={() => setBgMode("transparent")}
                       className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
                         bgMode === "transparent"
-                          ? "bg-blue-600 text-white"
+                          ? "bg-indigo-600 text-white"
                           : "ic-card ic-text-muted"
                       }`}
                     >
@@ -804,7 +830,7 @@ export function IconDownloadStudio({
                       onClick={() => setBgMode("solid")}
                       className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
                         bgMode === "solid"
-                          ? "bg-blue-600 text-white"
+                          ? "bg-indigo-600 text-white"
                           : "ic-card ic-text-muted"
                       }`}
                     >
@@ -829,17 +855,16 @@ export function IconDownloadStudio({
                 )}
               </div>
 
-              {/* Color Tint Override */}
               <div className="ic-inset space-y-2 rounded-xl p-3">
                 <label className="flex items-center justify-between text-[11px]">
                   <span className="ic-text-secondary font-semibold">
-                    Color Tint Override
+                    Color Tint
                   </span>
                   <input
                     type="checkbox"
                     checked={tintEnabled}
                     onChange={(e) => setTintEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-blue-500"
+                    className="h-4 w-4 accent-indigo-500"
                   />
                 </label>
                 {tintEnabled && (
@@ -860,12 +885,11 @@ export function IconDownloadStudio({
               </div>
             </div>
 
-            {/* Quality Slider (for WebP / AVIF / JPEG / All Bundle) */}
             {selectedFmtMeta.supportsQuality && (
               <div className="ic-inset space-y-1.5 rounded-xl p-3">
                 <div className="flex justify-between text-[11px]">
                   <span className="ic-text-secondary font-semibold">
-                    Compression Quality (WebP / AVIF / JPG)
+                    Compression Quality
                   </span>
                   <span className="ic-text-muted font-mono">{quality}%</span>
                 </div>
@@ -875,19 +899,18 @@ export function IconDownloadStudio({
                   max={100}
                   value={quality}
                   onChange={(e) => setQuality(Number(e.target.value))}
-                  className="w-full accent-blue-500"
+                  className="w-full accent-indigo-500"
                 />
               </div>
             )}
           </div>
 
-          {/* Primary Download CTA */}
           <div className="flex flex-col gap-2 pt-1 sm:flex-row">
             <button
               type="button"
               disabled={isDeprecatedBlocked || downloading}
               onClick={() => void handleDownload()}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-45"
             >
               {downloading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -915,18 +938,18 @@ export function IconDownloadStudio({
                   await navigator.clipboard.writeText(abs).catch(() => {});
                 }}
                 title="Copy direct download API URL"
-                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold hover:border-blue-500"
+                className="ic-inset ic-text-secondary inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold hover:border-indigo-500"
               >
-                <Link2 className="h-4 w-4 text-blue-400" />
-                <span className="sm:hidden lg:inline">API Link</span>
+                <Link2 className="h-4 w-4 text-indigo-400" />
+                <span>API Link</span>
               </button>
             )}
           </div>
 
           <div className="ic-text-muted flex items-center gap-1.5 text-[10px]">
-            <Sparkles className="h-3 w-3 text-blue-400" />
-            Server-rendered with SVGO v4 + Sharp · Version{" "}
-            <code>v{activeVersionObj.version}</code>
+            <Sparkles className="h-3 w-3 text-indigo-400" />
+            Server-rendered with SVGO v4 + Sharp ·{" "}
+            <code>{icon.qualifiedId}</code> · <code>v{activeVersionObj.version}</code>
           </div>
         </div>
       </div>

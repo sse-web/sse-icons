@@ -1,8 +1,14 @@
 import type { Document, Filter } from "mongodb";
-import { slugifyIconName } from "./constants";
+import {
+  buildCanonicalSlug,
+  buildQualifiedId,
+  slugifyCollection,
+  slugifyIconName,
+} from "./constants";
 import { getIconsCollection } from "./mongodb";
 import { sanitizeAndOptimizeSvg } from "./svg-optimizer";
 import type {
+  CollectionSummary,
   IconDetailAdmin,
   IconDetailPublic,
   IconListItem,
@@ -41,6 +47,54 @@ export function bumpSemver(current: string, bump: SemverBump): string {
   return `${major}.${minor}.${patch + 1}`;
 }
 
+function normalizeCategories(
+  categories?: string[],
+  fallbackCategory?: string
+): string[] {
+  const raw = Array.isArray(categories) ? categories : [];
+  const merged = [...raw, ...(fallbackCategory ? [fallbackCategory] : [])]
+    .map((c) => String(c || "").trim())
+    .filter((c) => c.length > 0 && c.length <= 60);
+  const unique = Array.from(new Set(merged));
+  return unique.length > 0 ? unique.slice(0, 12) : ["Developer"];
+}
+
+function normalizeTags(tags?: string[]): string[] {
+  if (!Array.isArray(tags)) return [];
+  return Array.from(
+    new Set(
+      tags
+        .map((t) => String(t || "").trim().toLowerCase())
+        .filter((t) => t.length > 0 && t.length <= 40)
+    )
+  ).slice(0, 25);
+}
+
+function normalizeUrlField(url?: string | null): string | null {
+  const cleaned = (url || "").trim();
+  if (!cleaned) return null;
+  if (/^https?:\/\//i.test(cleaned)) return cleaned.slice(0, 300);
+  return null;
+}
+
+function iconLookupFilter(identifier: string): Filter<Document> {
+  const raw = decodeURIComponent(identifier || "").trim().toLowerCase();
+  if (raw.includes(":")) {
+    const [colPart, ...rest] = raw.split(":");
+    const col = slugifyCollection(colPart);
+    const shortId = slugifyIconName(rest.join(":"));
+    const qualified = buildQualifiedId(col, shortId);
+    const canonicalSlug = buildCanonicalSlug(col, shortId);
+    return {
+      $or: [{ qualifiedId: qualified }, { slug: canonicalSlug }],
+    };
+  }
+  const cleanSlug = slugifyIconName(raw);
+  return {
+    $or: [{ slug: cleanSlug }, { qualifiedId: raw }],
+  };
+}
+
 function toPublicVersion(v: StoredVersionDoc): IconVersionPublic {
   return {
     version: v.version,
@@ -71,13 +125,36 @@ function toListItem(doc: Document): IconListItem {
     ? (doc.versions as StoredVersionDoc[])
     : [];
   const latest = versions[0];
+  const slug = String(doc.slug);
+  const collection =
+    typeof doc.collection === "string" && doc.collection.trim()
+      ? slugifyCollection(doc.collection)
+      : "sse";
+  const shortId =
+    typeof doc.shortId === "string" && doc.shortId.trim()
+      ? slugifyIconName(doc.shortId)
+      : slug;
+  const qualifiedId =
+    typeof doc.qualifiedId === "string" && doc.qualifiedId.trim()
+      ? doc.qualifiedId.trim()
+      : buildQualifiedId(collection, shortId);
+  const categories = normalizeCategories(
+    Array.isArray(doc.categories) ? doc.categories.map(String) : undefined,
+    typeof doc.category === "string" ? doc.category : undefined
+  );
+
   return {
     id: String(doc._id),
-    slug: String(doc.slug),
+    slug,
+    collection,
+    shortId,
+    qualifiedId,
     name: String(doc.name),
     description: String(doc.description || ""),
-    category: String(doc.category || "Developer"),
+    category: categories[0],
+    categories,
     tags: Array.isArray(doc.tags) ? doc.tags.map(String) : [],
+    url: typeof doc.url === "string" && doc.url.trim() ? doc.url.trim() : null,
     currentVersion: String(doc.currentVersion || latest?.version || "1.0.0"),
     versionCount: versions.length,
     svg: String(doc.latestSvg || latest?.optimizedSvg || ""),
@@ -106,46 +183,78 @@ function toListItem(doc: Document): IconListItem {
 
 export async function listIcons(params?: {
   q?: string;
+  collection?: string;
   category?: string;
   tag?: string;
   sort?: "newest" | "downloads" | "name";
   includeDeprecated?: boolean;
+  limit?: number;
 }): Promise<{
   icons: IconListItem[];
+  collections: Array<{ slug: string; count: number }>;
   categories: string[];
   popularTags: string[];
   totalCount: number;
   deprecatedCount: number;
+  totalDownloads: number;
 }> {
   const col = await getIconsCollection();
-  const filter: Filter<Document> = {};
+  const andClauses: Array<Filter<Document>> = [];
 
   if (!params?.includeDeprecated) {
-    // Public `/icons` shows deprecated icons when requested; by default let's allow
-    // callers to decide explicitly.
-    filter.deprecated = { $ne: true };
+    andClauses.push({ deprecated: { $ne: true } });
+  }
+
+  // Support prefix queries directly in search box: e.g. "vscode:ts" or "material-ui:"
+  let searchQ = (params?.q || "").trim();
+  let collectionFilter = (params?.collection || "all").trim().toLowerCase();
+
+  const prefixMatch = searchQ.match(/^([a-z0-9-]+):(.*)$/i);
+  if (prefixMatch) {
+    const parsedCol = slugifyCollection(prefixMatch[1]);
+    if (parsedCol) {
+      collectionFilter = parsedCol;
+      searchQ = prefixMatch[2].trim();
+    }
+  }
+
+  if (collectionFilter && collectionFilter !== "all") {
+    andClauses.push({ collection: collectionFilter });
   }
 
   if (params?.category && params.category !== "all") {
-    filter.category = params.category;
+    andClauses.push({
+      $or: [
+        { categories: params.category },
+        { category: params.category },
+      ],
+    });
   }
 
   if (params?.tag) {
-    filter.tags = params.tag.toLowerCase();
+    andClauses.push({ tags: params.tag.toLowerCase() });
   }
 
-  const q = (params?.q || "").trim();
-  if (q) {
-    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (searchQ) {
+    const escaped = searchQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(escaped, "i");
-    filter.$or = [
-      { name: regex },
-      { slug: regex },
-      { description: regex },
-      { category: regex },
-      { tags: regex },
-    ];
+    andClauses.push({
+      $or: [
+        { name: regex },
+        { slug: regex },
+        { shortId: regex },
+        { qualifiedId: regex },
+        { collection: regex },
+        { description: regex },
+        { categories: regex },
+        { category: regex },
+        { tags: regex },
+      ],
+    });
   }
+
+  const filter: Filter<Document> =
+    andClauses.length > 0 ? { $and: andClauses } : {};
 
   const sortSpec: Record<string, 1 | -1> =
     params?.sort === "downloads"
@@ -154,58 +263,149 @@ export async function listIcons(params?: {
         ? { name: 1 }
         : { updatedAt: -1 };
 
+  const maxLimit = Math.min(500, Math.max(20, params?.limit || 300));
+
   const [docs, allMetaDocs] = await Promise.all([
     col
       .find(filter, {
         projection: { "versions.rawSvg": 0, "versions.optimizedSvg": 0 },
       })
       .sort(sortSpec)
-      .limit(300)
+      .limit(maxLimit)
       .toArray(),
     col
       .find(
         {},
-        { projection: { category: 1, tags: 1, deprecated: 1 } }
+        {
+          projection: {
+            collection: 1,
+            category: 1,
+            categories: 1,
+            tags: 1,
+            deprecated: 1,
+            downloads: 1,
+          },
+        }
       )
       .toArray(),
   ]);
 
+  const collectionCounts = new Map<string, number>();
   const catSet = new Set<string>();
   const tagCounts = new Map<string, number>();
   let deprecatedCount = 0;
+  let totalDownloads = 0;
 
   for (const m of allMetaDocs) {
-    if (typeof m.category === "string" && m.category.trim()) {
-      catSet.add(m.category.trim());
+    const cSlug =
+      typeof m.collection === "string" && m.collection.trim()
+        ? slugifyCollection(m.collection)
+        : "sse";
+    collectionCounts.set(cSlug, (collectionCounts.get(cSlug) || 0) + 1);
+
+    const cats = Array.isArray(m.categories)
+      ? m.categories
+      : typeof m.category === "string"
+        ? [m.category]
+        : [];
+    for (const c of cats) {
+      const clean = String(c).trim();
+      if (clean) catSet.add(clean);
     }
+
     if (Array.isArray(m.tags)) {
       for (const t of m.tags) {
         const clean = String(t).trim().toLowerCase();
         if (clean) tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
       }
     }
+
     if (m.deprecated) deprecatedCount += 1;
+    totalDownloads += Number(m.downloads || 0);
   }
+
+  const collections = Array.from(collectionCounts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([slug, count]) => ({ slug, count }));
 
   const popularTags = Array.from(tagCounts.entries())
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 30)
+    .slice(0, 60)
     .map(([t]) => t);
 
   return {
     icons: docs.map(toListItem),
+    collections,
     categories: Array.from(catSet).sort((a, b) => a.localeCompare(b)),
     popularTags,
     totalCount: allMetaDocs.length,
     deprecatedCount,
+    totalDownloads,
   };
 }
 
+export async function listCollectionsSummary(): Promise<CollectionSummary[]> {
+  const col = await getIconsCollection();
+  const docs = await col
+    .find(
+      {},
+      {
+        projection: {
+          slug: 1,
+          name: 1,
+          collection: 1,
+          latestSvg: 1,
+          deprecated: 1,
+          downloads: 1,
+        },
+      }
+    )
+    .sort({ downloads: -1, updatedAt: -1 })
+    .toArray();
+
+  const map = new Map<string, CollectionSummary>();
+  for (const d of docs) {
+    const cSlug =
+      typeof d.collection === "string" && d.collection.trim()
+        ? slugifyCollection(d.collection)
+        : "sse";
+    let entry = map.get(cSlug);
+    if (!entry) {
+      entry = {
+        slug: cSlug,
+        count: 0,
+        deprecatedCount: 0,
+        totalDownloads: 0,
+        sampleSvgs: [],
+      };
+      map.set(cSlug, entry);
+    }
+    entry.count += 1;
+    if (d.deprecated) entry.deprecatedCount += 1;
+    entry.totalDownloads += Number(d.downloads || 0);
+    if (
+      entry.sampleSvgs.length < 6 &&
+      typeof d.latestSvg === "string" &&
+      d.latestSvg.trim()
+    ) {
+      entry.sampleSvgs.push({
+        slug: String(d.slug),
+        name: String(d.name || d.slug),
+        svg: d.latestSvg,
+      });
+    }
+  }
+
+  return Array.from(map.values()).sort(
+    (a, b) => b.count - a.count || a.slug.localeCompare(b.slug)
+  );
+}
+
 export async function getIconBySlugPublic(
-  slug: string
+  identifier: string
 ): Promise<IconDetailPublic | null> {
   const col = await getIconsCollection();
-  const doc = await col.findOne({ slug: slugifyIconName(slug) });
+  const doc = await col.findOne(iconLookupFilter(identifier));
   if (!doc) return null;
   const versions = Array.isArray(doc.versions)
     ? (doc.versions as StoredVersionDoc[])
@@ -217,10 +417,10 @@ export async function getIconBySlugPublic(
 }
 
 export async function getIconBySlugAdmin(
-  slug: string
+  identifier: string
 ): Promise<IconDetailAdmin | null> {
   const col = await getIconsCollection();
-  const doc = await col.findOne({ slug: slugifyIconName(slug) });
+  const doc = await col.findOne(iconLookupFilter(identifier));
   if (!doc) return null;
   const versions = Array.isArray(doc.versions)
     ? (doc.versions as StoredVersionDoc[])
@@ -233,10 +433,14 @@ export async function getIconBySlugAdmin(
 
 export async function createNewIcon(params: {
   name: string;
+  collection?: string;
+  shortId?: string;
   slug?: string;
   description?: string;
-  category: string;
+  category?: string;
+  categories?: string[];
   tags: string[];
+  url?: string | null;
   svg: string;
   optimization: Partial<OptimizationOptions>;
   deprecated?: boolean;
@@ -246,26 +450,35 @@ export async function createNewIcon(params: {
   createdBy: string;
 }): Promise<IconDetailAdmin> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(params.slug || params.name);
-  if (!cleanSlug) {
-    throw new Error("A valid name or slug is required.");
+  const cleanCollection = slugifyCollection(params.collection || "sse") || "sse";
+  const cleanShortId = slugifyIconName(
+    params.shortId || params.slug || params.name
+  );
+  if (!cleanShortId) {
+    throw new Error("A valid icon name or ID is required.");
   }
 
-  const existing = await col.findOne({ slug: cleanSlug }, { projection: { _id: 1 } });
+  const cleanSlug = params.slug?.trim()
+    ? slugifyIconName(params.slug)
+    : buildCanonicalSlug(cleanCollection, cleanShortId);
+  const qualifiedId = buildQualifiedId(cleanCollection, cleanShortId);
+
+  const existing = await col.findOne(
+    { $or: [{ slug: cleanSlug }, { qualifiedId }] },
+    { projection: { _id: 1, slug: 1 } }
+  );
   if (existing) {
-    throw new Error(`An icon with slug "${cleanSlug}" already exists.`);
+    throw new Error(
+      `Icon "${qualifiedId}" (/${String(existing.slug)}) already exists.`
+    );
   }
 
   const opt = sanitizeAndOptimizeSvg(params.svg, params.optimization);
   const nowIso = new Date().toISOString();
   const nowDate = new Date();
-  const cleanTags = Array.from(
-    new Set(
-      params.tags
-        .map((t) => t.trim().toLowerCase())
-        .filter((t) => t.length > 0 && t.length <= 40)
-    )
-  ).slice(0, 20);
+  const cleanCats = normalizeCategories(params.categories, params.category);
+  const cleanTags = normalizeTags(params.tags);
+  const cleanUrl = normalizeUrlField(params.url);
 
   const initialVersion: StoredVersionDoc = {
     version: "1.0.0",
@@ -286,10 +499,15 @@ export async function createNewIcon(params: {
 
   const doc = {
     slug: cleanSlug,
+    collection: cleanCollection,
+    shortId: cleanShortId,
+    qualifiedId,
     name: params.name.trim(),
     description: (params.description || "").trim(),
-    category: params.category.trim() || "Developer",
+    category: cleanCats[0],
+    categories: cleanCats,
     tags: cleanTags,
+    url: cleanUrl,
     currentVersion: "1.0.0",
     latestSvg: opt.optimizedSvg,
     latestViewBox: opt.viewBox,
@@ -300,9 +518,10 @@ export async function createNewIcon(params: {
     deprecationReason: params.deprecated
       ? (params.deprecationReason || "This icon has been deprecated.").trim()
       : null,
-    replacementSlug: params.deprecated && params.replacementSlug
-      ? slugifyIconName(params.replacementSlug) || null
-      : null,
+    replacementSlug:
+      params.deprecated && params.replacementSlug
+        ? slugifyIconName(params.replacementSlug) || null
+        : null,
     downloads: 0,
     versions: [initialVersion],
     createdAt: nowDate,
@@ -317,38 +536,51 @@ export async function createNewIcon(params: {
 }
 
 export async function updateIconMetadata(
-  slug: string,
+  identifier: string,
   patch: {
     name?: string;
+    collection?: string;
     description?: string;
     category?: string;
+    categories?: string[];
     tags?: string[];
+    url?: string | null;
     deprecated?: boolean;
     deprecationReason?: string | null;
     replacementSlug?: string | null;
   }
 ): Promise<IconDetailAdmin | null> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(slug);
+  const existing = await col.findOne(iconLookupFilter(identifier));
+  if (!existing) return null;
+
   const setFields: Record<string, unknown> = { updatedAt: new Date() };
 
   if (typeof patch.name === "string" && patch.name.trim()) {
     setFields.name = patch.name.trim();
   }
+  if (typeof patch.collection === "string" && patch.collection.trim()) {
+    const cleanCol = slugifyCollection(patch.collection) || "sse";
+    const shortId =
+      typeof existing.shortId === "string" && existing.shortId
+        ? existing.shortId
+        : String(existing.slug);
+    setFields.collection = cleanCol;
+    setFields.qualifiedId = buildQualifiedId(cleanCol, shortId);
+  }
   if (typeof patch.description === "string") {
     setFields.description = patch.description.trim();
   }
-  if (typeof patch.category === "string" && patch.category.trim()) {
-    setFields.category = patch.category.trim();
+  if (Array.isArray(patch.categories) || typeof patch.category === "string") {
+    const cleanCats = normalizeCategories(patch.categories, patch.category);
+    setFields.categories = cleanCats;
+    setFields.category = cleanCats[0];
   }
   if (Array.isArray(patch.tags)) {
-    setFields.tags = Array.from(
-      new Set(
-        patch.tags
-          .map((t) => t.trim().toLowerCase())
-          .filter((t) => t.length > 0 && t.length <= 40)
-      )
-    ).slice(0, 20);
+    setFields.tags = normalizeTags(patch.tags);
+  }
+  if (patch.url !== undefined) {
+    setFields.url = normalizeUrlField(patch.url);
   }
   if (typeof patch.deprecated === "boolean") {
     setFields.deprecated = patch.deprecated;
@@ -375,13 +607,12 @@ export async function updateIconMetadata(
     }
   }
 
-  const res = await col.updateOne({ slug: cleanSlug }, { $set: setFields });
-  if (res.matchedCount === 0) return null;
-  return getIconBySlugAdmin(cleanSlug);
+  await col.updateOne({ _id: existing._id }, { $set: setFields });
+  return getIconBySlugAdmin(String(existing.slug));
 }
 
 export async function publishNewIconVersion(
-  slug: string,
+  identifier: string,
   params: {
     svg: string;
     bumpType: SemverBump;
@@ -392,8 +623,7 @@ export async function publishNewIconVersion(
   }
 ): Promise<IconDetailAdmin | null> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(slug);
-  const existing = await col.findOne({ slug: cleanSlug });
+  const existing = await col.findOne(iconLookupFilter(identifier));
   if (!existing) return null;
 
   const versions = Array.isArray(existing.versions)
@@ -443,7 +673,7 @@ export async function publishNewIconVersion(
   const nextVersions = [nextVerDoc, ...updatedPrior];
 
   await col.updateOne(
-    { slug: cleanSlug },
+    { _id: existing._id },
     {
       $set: {
         currentVersion: nextVersion,
@@ -458,18 +688,17 @@ export async function publishNewIconVersion(
     }
   );
 
-  return getIconBySlugAdmin(cleanSlug);
+  return getIconBySlugAdmin(String(existing.slug));
 }
 
 export async function toggleVersionDeprecation(
-  slug: string,
+  identifier: string,
   targetVersion: string,
   deprecated: boolean,
   reason?: string | null
 ): Promise<IconDetailAdmin | null> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(slug);
-  const existing = await col.findOne({ slug: cleanSlug });
+  const existing = await col.findOne(iconLookupFilter(identifier));
   if (!existing) return null;
 
   const versions = Array.isArray(existing.versions)
@@ -494,7 +723,7 @@ export async function toggleVersionDeprecation(
   }
 
   await col.updateOne(
-    { slug: cleanSlug },
+    { _id: existing._id },
     {
       $set: {
         versions: nextVersions,
@@ -503,17 +732,16 @@ export async function toggleVersionDeprecation(
     }
   );
 
-  return getIconBySlugAdmin(cleanSlug);
+  return getIconBySlugAdmin(String(existing.slug));
 }
 
 export async function reoptimizeVersionInPlace(
-  slug: string,
+  identifier: string,
   targetVersion: string,
   optimization: Partial<OptimizationOptions>
 ): Promise<IconDetailAdmin | null> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(slug);
-  const existing = await col.findOne({ slug: cleanSlug });
+  const existing = await col.findOne(iconLookupFilter(identifier));
   if (!existing) return null;
 
   const versions = Array.isArray(existing.versions)
@@ -557,13 +785,13 @@ export async function reoptimizeVersionInPlace(
     setFields.savedPercent = latest.savedPercent;
   }
 
-  await col.updateOne({ slug: cleanSlug }, { $set: setFields });
-  return getIconBySlugAdmin(cleanSlug);
+  await col.updateOne({ _id: existing._id }, { $set: setFields });
+  return getIconBySlugAdmin(String(existing.slug));
 }
 
-export async function deleteIconBySlug(slug: string): Promise<boolean> {
+export async function deleteIconBySlug(identifier: string): Promise<boolean> {
   const col = await getIconsCollection();
-  const res = await col.deleteOne({ slug: slugifyIconName(slug) });
+  const res = await col.deleteOne(iconLookupFilter(identifier));
   return res.deletedCount > 0;
 }
 
@@ -582,21 +810,17 @@ export type DownloadResolution =
       replacementSlug?: string | null;
     };
 
-/**
- * Resolves a requested icon & version for public download.
- * Strictly blocks download (HTTP 410 Gone) if EITHER the entire icon OR the
- * specific version is marked deprecated!
- */
 export async function resolveDownloadableIcon(
-  slug: string,
+  identifier: string,
   requestedVersion?: string | null
 ): Promise<DownloadResolution> {
   const col = await getIconsCollection();
-  const cleanSlug = slugifyIconName(slug);
-  const doc = await col.findOne({ slug: cleanSlug });
+  const doc = await col.findOne(iconLookupFilter(identifier));
   if (!doc) {
     return { ok: false, status: 404, error: "Icon not found." };
   }
+
+  const cleanSlug = String(doc.slug);
 
   if (doc.deprecated) {
     return {
@@ -644,14 +868,13 @@ export async function resolveDownloadableIcon(
   };
 }
 
-export async function incrementIconDownloads(slug: string): Promise<void> {
+export async function incrementIconDownloads(identifier: string): Promise<void> {
   try {
     const col = await getIconsCollection();
-    await col.updateOne(
-      { slug: slugifyIconName(slug) },
-      { $inc: { downloads: 1 } }
-    );
+    await col.updateOne(iconLookupFilter(identifier), {
+      $inc: { downloads: 1 },
+    });
   } catch {
-    /* non-fatal analytics counter */
+    /* non-fatal */
   }
 }

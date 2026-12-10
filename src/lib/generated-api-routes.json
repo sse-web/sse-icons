@@ -1,26 +1,26 @@
 {
   "service": "SSE Icons",
-  "generatedAt": "2026-12-10T10:43:58.082246Z",
+  "generatedAt": "2026-12-10T11:18:39.075413Z",
   "endpoints": [
     {
       "method": "GET",
       "path": "/api/admin/icons/[slug]",
       "service": "SSE Icons",
-      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "description": "Inspect, update metadata/collection/categories, publish SemVer versions, deprecate, or delete an icon (SSE Admin only).",
       "protected": true
     },
     {
       "method": "PATCH",
       "path": "/api/admin/icons/[slug]",
       "service": "SSE Icons",
-      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "description": "Inspect, update metadata/collection/categories, publish SemVer versions, deprecate, or delete an icon (SSE Admin only).",
       "protected": true
     },
     {
       "method": "DELETE",
       "path": "/api/admin/icons/[slug]",
       "service": "SSE Icons",
-      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "description": "Inspect, update metadata/collection/categories, publish SemVer versions, deprecate, or delete an icon (SSE Admin only).",
       "protected": true
     },
     {
@@ -34,14 +34,28 @@
       "method": "GET",
       "path": "/api/admin/icons",
       "service": "SSE Icons",
-      "description": "List all icons and create new SVGO-optimized icons on the server (SSE Admin only).",
+      "description": "List all icons and create new namespaced, SVGO-optimized icons (SSE Admin only).",
       "protected": true
     },
     {
       "method": "POST",
       "path": "/api/admin/icons",
       "service": "SSE Icons",
-      "description": "List all icons and create new SVGO-optimized icons on the server (SSE Admin only).",
+      "description": "List all icons and create new namespaced, SVGO-optimized icons (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/import/batch",
+      "service": "SSE Icons",
+      "description": "Fetch, SVGO-optimize, and save a batch of mapped icons into MongoDB (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/import/inspect",
+      "service": "SSE Icons",
+      "description": "Inspect a GitHub TS/JSON metadata file, GitHub SVG folder, or pasted array for field mapping (SSE Admin only).",
       "protected": true
     },
     {
@@ -74,16 +88,23 @@
     },
     {
       "method": "GET",
+      "path": "/api/collections",
+      "service": "SSE Icons",
+      "description": "List all icon collections / prefix packs (e.g. vscode:, material-ui:, developer-icons:) with previews.",
+      "protected": false
+    },
+    {
+      "method": "GET",
       "path": "/api/endpoints",
       "service": "SSE Icons",
-      "description": "Auto-discovered list of all SSE Icons API URLs and HTTP methods.",
+      "description": "Auto-discovered list of all SSE Icons v2.0 API URLs and HTTP methods.",
       "protected": false
     },
     {
       "method": "GET",
       "path": "/api/health",
       "service": "SSE Icons",
-      "description": "Health and MongoDB connectivity check for SSE Icons.",
+      "description": "Health and MongoDB connectivity check for SSE Icons v2.0.",
       "protected": false
     },
     {
@@ -104,7 +125,7 @@
       "method": "GET",
       "path": "/api/icons",
       "service": "SSE Icons",
-      "description": "Browse and filter public SVG icons with categories, tags, and deprecation filter.",
+      "description": "Browse and filter public SVG icons by collection prefix, categories, tags, and search query.",
       "protected": false
     }
   ]

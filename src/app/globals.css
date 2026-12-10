@@ -1,28 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --ic-bg: #000000;
-  --ic-bg-subtle: #06080d;
-  --ic-nav: rgba(5, 7, 11, 0.94);
-  --ic-card: #090c12;
-  --ic-inset: #111622;
-  --ic-hover: rgba(59, 130, 246, 0.08);
-  --ic-border: #1b202b;
-  --ic-text-primary: #f3f6fc;
-  --ic-text-secondary: #c9d1d9;
-  --ic-text-muted: #7d8590;
-  --ic-checker-a: #111622;
-  --ic-checker-b: #192030;
+  --ic-bg: #050811;
+  --ic-bg-subtle: #090e1c;
+  --ic-sidebar: #080c17;
+  --ic-nav: rgba(8, 12, 23, 0.92);
+  --ic-card: rgba(13, 19, 34, 0.88);
+  --ic-card-solid: #0d1322;
+  --ic-inset: #070b15;
+  --ic-hover: rgba(99, 102, 241, 0.1);
+  --ic-border: rgba(148, 163, 184, 0.16);
+  --ic-border-strong: rgba(148, 163, 184, 0.28);
+  --ic-text-primary: #f8fafc;
+  --ic-text-secondary: #cbd5e1;
+  --ic-text-muted: #8b9bb4;
+  --ic-checker-a: #0a1020;
+  --ic-checker-b: #131c33;
 }
 
 html.light {
-  --ic-bg: #f6f8fa;
-  --ic-bg-subtle: #eef2f6;
-  --ic-nav: rgba(255, 255, 255, 0.95);
-  --ic-card: #ffffff;
-  --ic-inset: #f3f5f8;
-  --ic-hover: rgba(37, 99, 235, 0.07);
+  --ic-bg: #f4f6fb;
+  --ic-bg-subtle: #ebeff7;
+  --ic-sidebar: #ffffff;
+  --ic-nav: rgba(255, 255, 255, 0.94);
+  --ic-card: rgba(255, 255, 255, 0.98);
+  --ic-card-solid: #ffffff;
+  --ic-inset: #f3f6fb;
+  --ic-hover: rgba(79, 70, 229, 0.08);
   --ic-border: #e2e8f0;
+  --ic-border-strong: #cbd5e1;
   --ic-text-primary: #0f172a;
   --ic-text-secondary: #334155;
   --ic-text-muted: #64748b;
@@ -40,14 +46,37 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.ic-nav {
+.ic-sidebar {
+  background: var(--ic-sidebar);
+  border-right: 1px solid var(--ic-border);
+}
+
+.ic-mobile-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5rem;
+  z-index: 40;
+  padding-left: 1rem;
+  padding-right: 1rem;
   background: var(--ic-nav);
   border-bottom: 1px solid var(--ic-border);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+}
+
+.ic-mobile-dock {
+  bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .ic-card {
   background: var(--ic-card);
+  border: 1px solid var(--ic-border);
+  backdrop-filter: blur(12px);
+}
+
+.ic-card-solid {
+  background: var(--ic-card-solid);
   border: 1px solid var(--ic-border);
 }
 
@@ -73,8 +102,8 @@ body {
 
 .ic-input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
 }
 
 .ic-text-primary {
@@ -109,6 +138,21 @@ body {
 input[type="checkbox"],
 input[type="radio"] {
   flex-shrink: 0;
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .no-scrollbar::-webkit-scrollbar {

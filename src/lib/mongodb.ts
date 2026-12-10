@@ -74,7 +74,10 @@ export async function getIconsCollection(): Promise<Collection<Document>> {
   if (!globalThis._sseIconsIndexesReady) {
     globalThis._sseIconsIndexesReady = Promise.all([
       col.createIndex({ slug: 1 }, { unique: true }),
+      col.createIndex({ qualifiedId: 1 }),
+      col.createIndex({ collection: 1 }),
       col.createIndex({ category: 1 }),
+      col.createIndex({ categories: 1 }),
       col.createIndex({ tags: 1 }),
       col.createIndex({ deprecated: 1 }),
       col.createIndex({ updatedAt: -1 }),

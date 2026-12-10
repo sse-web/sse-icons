@@ -1,4 +1,4 @@
-// @route-desc: Auto-discovered list of all SSE Icons API URLs and HTTP methods.
+// @route-desc: Auto-discovered list of all SSE Icons v2.0 API URLs and HTTP methods.
 import { NextResponse } from "next/server";
 import { discoverIconsEndpoints } from "@/lib/auto-route-finder";
 import { getAppBaseUrl } from "@/lib/sse-session";
@@ -23,7 +23,7 @@ export async function GET() {
     {
       ok: true,
       service: "SSE Icons",
-      version: "1.0.0",
+      version: "2.0.0",
       discoveryMode: mode,
       baseUrl: getAppBaseUrl(),
       totalEndpoints: endpoints.length,

@@ -1,18 +1,35 @@
 import type { ExportFormat, SizeUnit } from "./types";
 
 export const DEFAULT_ICON_CATEGORIES = [
-  "Developer",
-  "AI & ML",
+  "AI",
+  "Backend",
+  "Browser",
+  "Build Tools",
   "Cloud & DevOps",
-  "Brands & Logos",
-  "UI & Navigation",
-  "Security",
+  "Companies",
+  "Database",
+  "Design",
+  "Developer",
+  "DevOps",
+  "Frontend",
   "Gaming",
-  "Database & Data",
-  "Social & Community",
-  "Media & Audio",
-  "Finance",
-  "System & Tools",
+  "Languages",
+  "ML & Data",
+  "Native App",
+  "Productivity",
+  "Security",
+  "Social",
+  "UI & Navigation",
+  "Others",
+] as const;
+
+export const DEFAULT_ICON_COLLECTIONS = [
+  { slug: "sse", label: "sse: (SSE Official)" },
+  { slug: "developer-icons", label: "developer-icons: (Developer Logos)" },
+  { slug: "vscode", label: "vscode: (VS Code Icons)" },
+  { slug: "material-ui", label: "material-ui: (Material UI Icons)" },
+  { slug: "lucide", label: "lucide: (UI Line Icons)" },
+  { slug: "brands", label: "brands: (Brand Logos)" },
 ] as const;
 
 export const EXPORT_FORMAT_META: Array<{
@@ -101,6 +118,29 @@ export function slugifyIconName(raw: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+}
+
+export function slugifyCollection(raw: string): string {
+  return (raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/:+$/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+export function buildQualifiedId(collection: string, shortId: string): string {
+  const c = slugifyCollection(collection);
+  const s = slugifyIconName(shortId);
+  return c ? `${c}:${s}` : s;
+}
+
+export function buildCanonicalSlug(collection: string, shortId: string): string {
+  const c = slugifyCollection(collection);
+  const s = slugifyIconName(shortId);
+  if (!c) return s;
+  return s.startsWith(`${c}-`) ? s : `${c}-${s}`;
 }
 
 export function convertUnitToPixels(

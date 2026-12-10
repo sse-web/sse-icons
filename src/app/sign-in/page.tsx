@@ -17,9 +17,9 @@ function SignInInner() {
   const next = sp.get("next") || "/icons";
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md flex-col items-center justify-center px-4 py-10">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 py-10">
       <div className="ic-card w-full space-y-5 rounded-3xl p-7 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
           <Sparkles className="h-7 w-7" />
         </div>
 
@@ -29,8 +29,8 @@ function SignInInner() {
           </h1>
           <p className="ic-text-muted text-xs leading-relaxed">
             Anyone can browse and export icons on <code>/icons</code>. Sign in
-            with your <strong>SSE Account</strong> — SSE Admins unlock the
-            Icon Upload, SVGO Optimization, Versioning, and Deprecation Panel.
+            with <strong>SSE Accounts</strong> to unlock SSE Admin tools (
+            <code>/new</code>, <code>/import</code>, and <code>/admin</code>).
           </p>
         </div>
 
@@ -43,7 +43,7 @@ function SignInInner() {
 
         <a
           href={`/api/auth/sse/login?next=${encodeURIComponent(next)}`}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500"
         >
           <LogIn className="h-4 w-4" />
           Continue with SSE Accounts
@@ -56,10 +56,10 @@ function SignInInner() {
 
         <Link
           href="/icons"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Browse Public Icons
+          Back to Public Icons
         </Link>
       </div>
     </div>

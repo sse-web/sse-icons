@@ -68,10 +68,15 @@ export function isSseOAuthConfigured(): boolean {
   return Boolean(getSseClientId());
 }
 
+/**
+ * Off by default so anonymous visitors stay on public pages without being
+ * redirected to SSE Accounts unless NEXT_PUBLIC_AUTO_SSO="true" is set.
+ */
 export function isAutoSsoEnabled(): boolean {
   if (!isSseOAuthConfigured()) return false;
   return (
-    (process.env.NEXT_PUBLIC_AUTO_SSO || "true").trim().toLowerCase() !== "false"
+    (process.env.NEXT_PUBLIC_AUTO_SSO || "false").trim().toLowerCase() ===
+    "true"
   );
 }
 
@@ -135,12 +140,6 @@ export function getCookieOptions(maxAgeSeconds: number) {
   };
 }
 
-/**
- * Checks whether an SSE Accounts user holds admin privileges via:
- *  - `sse_role` / `sse_roles` containing "admin", "owner", "head", or "superadmin"
- *  - `sse_permissions` containing "*", "admin", or "icons:admin"
- *  - Optional `SSE_ADMIN_EMAILS` / `SSE_ADMIN_SUBS` environment allowlists
- */
 export function resolveIsSseAdmin(params: {
   sub: string;
   email: string;
@@ -156,10 +155,7 @@ export function resolveIsSseAdmin(params: {
     "founder",
   ]);
 
-  const roleList = [
-    params.sseRole,
-    ...params.sseRoles,
-  ]
+  const roleList = [params.sseRole, ...params.sseRoles]
     .map((r) => String(r || "").trim().toLowerCase())
     .filter(Boolean);
 
@@ -206,7 +202,6 @@ export async function getSseSession(): Promise<StoredSseSession | null> {
   if (!parsed?.user?.sub) return null;
   if (parsed.expiresAt && Date.now() >= parsed.expiresAt) return null;
 
-  // Re-evaluate env allowlist dynamically in case SSE_ADMIN_EMAILS was updated
   const isAdmin =
     Boolean(parsed.user.isAdmin) ||
     resolveIsSseAdmin({

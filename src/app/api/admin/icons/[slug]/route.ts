@@ -1,4 +1,4 @@
-// @route-desc: Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).
+// @route-desc: Inspect, update metadata/collection/categories, publish SemVer versions, deprecate, or delete an icon (SSE Admin only).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -31,9 +31,12 @@ const patchSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("metadata"),
     name: z.string().trim().min(1).max(80).optional(),
+    collection: z.string().trim().min(1).max(40).optional(),
     description: z.string().trim().max(400).optional(),
     category: z.string().trim().min(1).max(60).optional(),
-    tags: z.array(z.string().trim().max(40)).max(20).optional(),
+    categories: z.array(z.string().trim().max(60)).max(12).optional(),
+    tags: z.array(z.string().trim().max(40)).max(25).optional(),
+    url: z.string().trim().max(300).nullable().optional(),
     deprecated: z.boolean().optional(),
     deprecationReason: z.string().trim().max(240).nullable().optional(),
     replacementSlug: z.string().trim().max(80).nullable().optional(),

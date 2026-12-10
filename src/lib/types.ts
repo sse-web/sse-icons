@@ -68,10 +68,15 @@ export interface IconVersionAdmin extends IconVersionPublic {
 export interface IconListItem {
   id: string;
   slug: string;
+  collection: string;
+  shortId: string;
+  qualifiedId: string;
   name: string;
   description: string;
   category: string;
+  categories: string[];
   tags: string[];
+  url: string | null;
   currentVersion: string;
   versionCount: number;
   svg: string;
@@ -93,4 +98,23 @@ export interface IconDetailPublic extends IconListItem {
 
 export interface IconDetailAdmin extends IconListItem {
   versions: IconVersionAdmin[];
+}
+
+export interface CollectionSummary {
+  slug: string;
+  count: number;
+  deprecatedCount: number;
+  totalDownloads: number;
+  sampleSvgs: Array<{ slug: string; name: string; svg: string }>;
+}
+
+export interface ImportFieldMapping {
+  idField: string;
+  nameField: string;
+  pathField: string;
+  svgField: string;
+  categoriesField: string;
+  tagsField: string;
+  urlField: string;
+  descriptionField: string;
 }
