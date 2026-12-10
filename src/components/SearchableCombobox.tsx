@@ -101,7 +101,6 @@ export function SearchableSelectCombobox({
           <div className="relative mb-2">
             <Search className="ic-text-muted pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5" />
             <input
-              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -323,7 +322,6 @@ export function SearchableMultiCombobox({
           <div className="relative mb-2">
             <Search className="ic-text-muted pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5" />
             <input
-              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {

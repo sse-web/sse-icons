@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [2.1.0] - 2026-12-10
+
+### Added
+- **Exact SSE Accounts Navigation & Full Theme Customizer (`AppShell.tsx`, `ThemeCustomizer.tsx`, `src/lib/theme-config.ts`):**
+  - Ported the complete SSE Accounts Nuxt-UI Theme Palette into SSE Icons: **12 Theme Presets** (`Default`, `Mono`, `Cobalt`, `Sky`, `Mint`, `Iris`, `Crimson`, `Coral`, `Sunset`, `Carbon`, `Bubblegum`, `Parchment`), **18 Primary Accent Colors**, **9 Neutral Surface Palettes**, **10 Google Fonts**, **7 Border Radius scales**, and **Light / Dark / System** modes persisted in `localStorage`.
+  - Matched SSE Accounts' desktop left sidebar, mobile top header (with active primary dot, Theme Customizer, and Light/Dark button), and mobile floating bottom dock + spring slide-up sheet.
+- **Dedicated Categories & Tags Management Pages (`/categories`, `/tags`):**
+  - Added MongoDB-backed taxonomy store (`src/lib/taxonomy-store.ts`, `icon_categories` & `icon_tags` collections) and APIs (`/api/categories`, `/api/tags`, `/api/admin/categories/**`, `/api/admin/tags/**`).
+  - Public visitors can browse categories and tags with live sample SVG previews and icon counts; SSE Admins can create, edit/rename (automatically updating all linked icons), merge tags, customize accent colors, and delete categories with safe fallback reassignment.
+
+### Changed
+- **Cleaned Up Bulk Importer UI (`/import`):** Flattened nested card borders into clean sectioned dividers, made the Field Mapping rows compact with a collapsible Optional Fields toggle, fixed mobile button wrapping, and wired managed server categories and tags into comboboxes across `/import` and `/new`.
+- Updated `package.json`, `/api/endpoints`, and `/api/health` version to `2.1.0`.
+
+### Fixed
+- **Mobile Nav Keyboard Auto-Focus Bug:** Removed `autoFocus` from the mobile floating dock search input and searchable combobox inputs so tapping the navigation menu or opening a dropdown no longer auto-selects the text field or forces the mobile keyboard open until the user explicitly taps the search box.
+
+---
+
 ## [2.0.0] - 2026-12-10
 
 ### Added

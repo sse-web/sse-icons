@@ -1,7 +1,35 @@
 {
   "service": "SSE Icons",
-  "generatedAt": "2026-12-10T11:18:39.075413Z",
+  "generatedAt": "2026-12-10T12:01:25.413949Z",
   "endpoints": [
+    {
+      "method": "PATCH",
+      "path": "/api/admin/categories/[slug]",
+      "service": "SSE Icons",
+      "description": "Rename/edit or delete a category and update all linked icons (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/categories/[slug]",
+      "service": "SSE Icons",
+      "description": "Rename/edit or delete a category and update all linked icons (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/categories",
+      "service": "SSE Icons",
+      "description": "Create a new managed icon category (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/categories",
+      "service": "SSE Icons",
+      "description": "Create a new managed icon category (SSE Admin only).",
+      "protected": true
+    },
     {
       "method": "GET",
       "path": "/api/admin/icons/[slug]",
@@ -59,6 +87,34 @@
       "protected": true
     },
     {
+      "method": "PATCH",
+      "path": "/api/admin/tags/[slug]",
+      "service": "SSE Icons",
+      "description": "Rename/merge or delete a tag across all icons (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/tags/[slug]",
+      "service": "SSE Icons",
+      "description": "Rename/merge or delete a tag across all icons (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tags",
+      "service": "SSE Icons",
+      "description": "Create a new managed icon tag (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/tags",
+      "service": "SSE Icons",
+      "description": "Create a new managed icon tag (SSE Admin only).",
+      "protected": true
+    },
+    {
       "method": "GET",
       "path": "/api/auth/callback/sse",
       "service": "SSE Icons",
@@ -84,6 +140,13 @@
       "path": "/api/auth/sse/login",
       "service": "SSE Icons",
       "description": "Start SSE Accounts OAuth 2.1 PKCE login (supports silent=1 for automatic SSO).",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/categories",
+      "service": "SSE Icons",
+      "description": "List all categories with icon counts, colors, descriptions, and SVG previews.",
       "protected": false
     },
     {
@@ -126,6 +189,13 @@
       "path": "/api/icons",
       "service": "SSE Icons",
       "description": "Browse and filter public SVG icons by collection prefix, categories, tags, and search query.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tags",
+      "service": "SSE Icons",
+      "description": "List all icon tags with counts, colors, descriptions, and sample SVG previews.",
       "protected": false
     }
   ]

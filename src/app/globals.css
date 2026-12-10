@@ -1,130 +1,716 @@
 @import "tailwindcss";
 
 :root {
-  --ic-bg: #050811;
-  --ic-bg-subtle: #090e1c;
-  --ic-sidebar: #080c17;
-  --ic-nav: rgba(8, 12, 23, 0.92);
-  --ic-card: rgba(13, 19, 34, 0.88);
-  --ic-card-solid: #0d1322;
-  --ic-inset: #070b15;
-  --ic-hover: rgba(99, 102, 241, 0.1);
-  --ic-border: rgba(148, 163, 184, 0.16);
-  --ic-border-strong: rgba(148, 163, 184, 0.28);
-  --ic-text-primary: #f8fafc;
-  --ic-text-secondary: #cbd5e1;
-  --ic-text-muted: #8b9bb4;
-  --ic-checker-a: #0a1020;
-  --ic-checker-b: #131c33;
+  --accent-400: #4ade80;
+  --accent-500: #22c55e;
+  --accent-600: #16a34a;
+  --accent-on-solid: #ffffff;
+  --accent-glow: rgba(34, 197, 94, 0.28);
+  --accent-soft: rgba(34, 197, 94, 0.14);
+  --accent-hero-tint: rgba(34, 197, 94, 0.18);
+  --accent-border: rgba(34, 197, 94, 0.45);
+
+  --surface-bg: #070b14;
+  --surface-sidebar: #0b1120;
+  --surface-card: #0f172a;
+  --surface-input: #090f1d;
+  --surface-muted: #1e293b;
+  --surface-hover: #263449;
+  --surface-border: #1e293b;
+
+  --app-font: 'Public Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --app-radius: 0.5rem;
 }
 
+html.dark {
+  color-scheme: dark;
+}
 html.light {
-  --ic-bg: #f4f6fb;
-  --ic-bg-subtle: #ebeff7;
-  --ic-sidebar: #ffffff;
-  --ic-nav: rgba(255, 255, 255, 0.94);
-  --ic-card: rgba(255, 255, 255, 0.98);
-  --ic-card-solid: #ffffff;
-  --ic-inset: #f3f6fb;
-  --ic-hover: rgba(79, 70, 229, 0.08);
-  --ic-border: #e2e8f0;
-  --ic-border-strong: #cbd5e1;
-  --ic-text-primary: #0f172a;
-  --ic-text-secondary: #334155;
-  --ic-text-muted: #64748b;
-  --ic-checker-a: #f1f5f9;
-  --ic-checker-b: #e2e8f0;
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: #f4f6fb;
+  font-family: var(--app-font);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html.light body {
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   1. Neutral Surface Mapping (All 9 Nuxt UI Neutrals in Dark & Light Modes)
+   ========================================================================== */
+.bg-\[\#07090e\] {
+  background-color: var(--surface-bg) !important;
+}
+.bg-\[\#0a0d14\],
+.bg-\[\#0a0d14\]\/85,
+.bg-\[\#0a0d14\]\/90,
+.bg-\[\#0b0e16\],
+.bg-\[\#0b1120\],
+.bg-\[\#0c0f17\],
+.bg-\[\#0c0f17\]\/90,
+.bg-\[\#0d111a\]\/95,
+.bg-\[\#0e1320\],
+.bg-\[\#111520\]\/95 {
+  background-color: var(--surface-sidebar) !important;
+}
+@media (min-width: 1024px) {
+  .lg\:bg-\[\#0a0d14\] {
+    background-color: var(--surface-sidebar) !important;
+  }
+  .lg\:border-slate-800\/80 {
+    border-color: var(--surface-border) !important;
+  }
+}
+.bg-slate-900,
+.bg-slate-900\/20,
+.bg-slate-900\/30,
+.bg-slate-900\/35,
+.bg-slate-900\/40,
+.bg-slate-900\/50,
+.bg-slate-900\/60,
+.bg-slate-900\/65,
+.bg-slate-900\/70,
+.bg-slate-900\/75,
+.bg-slate-900\/80,
+.bg-slate-900\/85,
+.bg-slate-900\/90,
+.bg-slate-900\/95 {
+  background-color: var(--surface-card) !important;
+}
+.bg-slate-950,
+.bg-slate-950\/20,
+.bg-slate-950\/30,
+.bg-slate-950\/35,
+.bg-slate-950\/40,
+.bg-slate-950\/50,
+.bg-slate-950\/60,
+.bg-slate-950\/65,
+.bg-slate-950\/70,
+.bg-slate-950\/75,
+.bg-slate-950\/80,
+.bg-slate-950\/85,
+.bg-slate-950\/90,
+.bg-slate-950\/95 {
+  background-color: var(--surface-input) !important;
+}
+.bg-slate-800,
+.bg-slate-800\/30,
+.bg-slate-800\/40,
+.bg-slate-800\/50,
+.bg-slate-800\/60,
+.bg-slate-800\/70,
+.bg-slate-800\/75,
+.bg-slate-800\/80,
+.bg-slate-800\/90,
+.bg-slate-700,
+.bg-slate-700\/70,
+.bg-slate-700\/80,
+.bg-slate-700\/90 {
+  background-color: var(--surface-muted) !important;
+}
+.border-slate-800,
+.border-slate-800\/50,
+.border-slate-800\/60,
+.border-slate-800\/70,
+.border-slate-800\/75,
+.border-slate-800\/80,
+.border-slate-800\/90,
+.border-slate-700,
+.border-slate-700\/60,
+.border-slate-700\/70,
+.border-slate-700\/80,
+.border-slate-700\/90,
+.border-slate-600 {
+  border-color: var(--surface-border) !important;
+}
+.hover\:border-slate-700:hover,
+.hover\:border-slate-600:hover {
+  border-color: var(--surface-hover) !important;
+}
+.border-\[\#0c0f17\] {
+  border-color: var(--surface-card) !important;
+}
+.divide-slate-800 > :not(:last-child),
+.divide-slate-800\/80 > :not(:last-child) {
+  border-color: var(--surface-border) !important;
+}
+
+/* Interactive surface hovers */
+.hover\:bg-slate-900:hover,
+.hover\:bg-slate-900\/80:hover {
+  background-color: var(--surface-card) !important;
+}
+.hover\:bg-slate-800:hover,
+.hover\:bg-slate-800\/50:hover,
+.hover\:bg-slate-800\/60:hover,
+.hover\:bg-slate-800\/70:hover,
+.hover\:bg-slate-800\/80:hover,
+.hover\:bg-slate-700:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* ==========================================================================
+   2. Adaptive Hero, Spotlight, & Brand Gradients (Fixes Dark Boxes in Light Mode)
+   ========================================================================== */
+.bg-gradient-to-br.from-slate-900,
+.bg-gradient-to-br.from-slate-900\/90,
+.bg-gradient-to-br.from-indigo-950\/60 {
+  background-image: linear-gradient(
+    135deg,
+    var(--surface-card) 0%,
+    var(--surface-input) 58%,
+    var(--accent-hero-tint) 100%
+  ) !important;
+}
+
+.bg-gradient-to-br.from-emerald-950\/30 {
+  background-image: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.12) 0%,
+    var(--surface-card) 58%,
+    var(--surface-input) 100%
+  ) !important;
+}
+
+/* Brand "SSE" Logo Square Badge (works cleanly in Tailwind v4 + Light & Dark) */
+.bg-gradient-to-br.from-indigo-500.to-violet-600 {
+  background-image: linear-gradient(
+    135deg,
+    var(--accent-500) 0%,
+    var(--accent-600) 100%
+  ) !important;
+  color: var(--accent-on-solid) !important;
+}
+
+/* ==========================================================================
+   3. Light Mode Typography & High-Contrast Semantic Colors
+   ========================================================================== */
+html.light .text-white {
+  color: #0f172a !important;
+}
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+html.light .hover\:text-white:hover {
+  color: #0f172a !important;
+}
+html.light .hover\:text-slate-300:hover {
+  color: #0f172a !important;
+}
+
+/* Make pastel status text crisp & accessible on white/light backgrounds */
+html.light .text-emerald-100,
+html.light .text-emerald-200,
+html.light .text-emerald-200\/80,
+html.light .text-emerald-300 {
+  color: #047857 !important;
+}
+html.light .text-emerald-400 {
+  color: #059669 !important;
+}
+html.light .text-rose-200,
+html.light .text-rose-200\/80,
+html.light .text-rose-300,
+html.light .hover\:text-rose-300:hover {
+  color: #be123c !important;
+}
+html.light .text-rose-400 {
+  color: #e11d48 !important;
+}
+html.light .text-amber-100,
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .hover\:text-amber-200:hover {
+  color: #b45309 !important;
+}
+html.light .text-amber-400 {
+  color: #d97706 !important;
+}
+html.light .text-orange-200,
+html.light .text-orange-300 {
+  color: #c2410c !important;
+}
+html.light .text-orange-400 {
+  color: #ea580c !important;
+}
+html.light .text-sky-300 {
+  color: #0369a1 !important;
+}
+html.light .text-sky-400 {
+  color: #0284c7 !important;
+}
+html.light .text-violet-300 {
+  color: #6d28d9 !important;
+}
+html.light .text-violet-400 {
+  color: #7c3aed !important;
+}
+
+/* Soft floating dock & card elevation in Light Mode */
+html.light .shadow-\[0_10px_35px_rgba\(0\,0\,0\,0\.65\)\] {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14) !important;
+}
+html.light .border-white\/20 {
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+/* ==========================================================================
+   4. Primary Accent Mapping & Solid Button Text Contrast (Higher Specificity)
+   ========================================================================== */
+.bg-indigo-600 {
+  background-color: var(--accent-600) !important;
+  color: var(--accent-on-solid) !important;
+}
+.bg-indigo-500 {
+  background-color: var(--accent-500) !important;
+}
+.hover\:bg-indigo-500:hover {
+  background-color: var(--accent-500) !important;
+}
+.hover\:bg-indigo-600:hover {
+  background-color: var(--accent-600) !important;
+  color: var(--accent-on-solid) !important;
+}
+
+/* Preserve crisp button & badge text color on solid backgrounds in BOTH modes */
+html.light .bg-indigo-600,
+html.light .bg-indigo-600 *,
+html.dark .bg-indigo-600,
+html.dark .bg-indigo-600 *,
+html.light .bg-gradient-to-br.from-indigo-500.to-violet-600,
+html.light .bg-gradient-to-br.from-indigo-500.to-violet-600 *,
+html.dark .bg-gradient-to-br.from-indigo-500.to-violet-600,
+html.dark .bg-gradient-to-br.from-indigo-500.to-violet-600 * {
+  color: var(--accent-on-solid) !important;
+}
+
+html.light .bg-emerald-600,
+html.light .bg-emerald-600 *,
+html.light .bg-emerald-500,
+html.light .bg-emerald-500 *,
+html.light .bg-rose-600,
+html.light .bg-rose-600 *,
+html.light .bg-rose-600\/90,
+html.light .bg-rose-600\/90 *,
+html.light .bg-\[\#5865F2\],
+html.light .bg-\[\#5865F2\] *,
+html.light .hover\:bg-\[\#4752C4\]:hover,
+html.light .hover\:bg-\[\#4752C4\]:hover * {
+  color: #ffffff !important;
+}
+
+.text-indigo-400,
+.text-indigo-300 {
+  color: var(--accent-400) !important;
+}
+.bg-indigo-500\/10,
+.bg-indigo-500\/15,
+.bg-indigo-500\/20,
+.bg-indigo-600\/15,
+.bg-indigo-600\/20 {
+  background-color: var(--accent-soft) !important;
+}
+.hover\:bg-indigo-500\/25:hover {
+  background-color: var(--accent-hero-tint) !important;
+}
+.border-indigo-500,
+.border-indigo-500\/30,
+.border-indigo-500\/35,
+.border-indigo-500\/40,
+.border-indigo-500\/45,
+.border-indigo-500\/50,
+.border-indigo-500\/60,
+.focus\:border-indigo-500:focus,
+.hover\:border-indigo-500:hover,
+.hover\:border-indigo-500\/50:hover,
+.hover\:border-indigo-500\/60:hover {
+  border-color: var(--accent-border) !important;
+}
+.accent-indigo-500 {
+  accent-color: var(--accent-600) !important;
+}
+.ring-indigo-400 {
+  --tw-ring-color: var(--accent-400) !important;
+}
+.border-t-indigo-400,
+.border-t-indigo-500 {
+  border-top-color: var(--accent-500) !important;
+}
+.shadow-indigo-500\/20,
+.shadow-indigo-500\/25,
+.shadow-indigo-600\/25 {
+  --tw-shadow-color: var(--accent-glow) !important;
+}
+
+/* ==========================================================================
+   5. Dynamic Border Radius Scaling (Nuxt UI Radius selector: 0rem -> 0.75rem)
+   ========================================================================== */
+.rounded-lg {
+  border-radius: calc(var(--app-radius) * 0.85) !important;
+}
+.rounded-xl {
+  border-radius: calc(var(--app-radius) * 1.25) !important;
+}
+.rounded-2xl {
+  border-radius: calc(var(--app-radius) * 1.75) !important;
+}
+.rounded-3xl {
+  border-radius: calc(var(--app-radius) * 2.25) !important;
+}
+
+/* ==========================================================================
+   6. Smooth Spring Sheet & Menu Animations
+   ========================================================================== */
+@keyframes sheetBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menuItemStagger {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-backdrop-in {
+  animation: sheetBackdropIn 0.22s ease-out forwards;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-menu-item {
+  animation: menuItemStagger 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+
+/* ==========================================================================
+   7. Two-Step Vault, OTP Box & Badge Showcase Micro-Animations
+   ========================================================================== */
+@keyframes otpPop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes otpShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes vaultFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-otp-pop {
+  animation: otpPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-otp-shake {
+  animation: otpShake 0.34s ease-in-out;
+}
+
+.animate-vault-float {
+  animation: vaultFloat 3.4s ease-in-out infinite;
+}
+
+/* Light mode polish for new semantic tint colors (cyan, purple, pink) */
+html.light .text-cyan-300,
+html.light .text-cyan-400 {
+  color: #0e7490 !important;
+}
+html.light .text-purple-300,
+html.light .text-purple-400 {
+  color: #7e22ce !important;
+}
+html.light .bg-slate-950\/30 {
+  background-color: var(--surface-input) !important;
+}
+
+
+/* Dedicated Profile Cover Banner (crisp contrast in both Dark & Light modes) */
+.sse-profile-banner {
+  background-color: var(--surface-input);
+  background-image:
+    radial-gradient(circle at 18% 20%, var(--accent-hero-tint) 0%, transparent 58%),
+    radial-gradient(circle at 86% 80%, var(--accent-glow) 0%, transparent 52%),
+    linear-gradient(135deg, var(--surface-sidebar) 0%, var(--surface-card) 55%, var(--accent-soft) 100%);
+}
+
+html.light .sse-profile-banner {
+  background-color: var(--surface-input);
+  background-image:
+    radial-gradient(circle at 15% 25%, var(--accent-hero-tint) 0%, transparent 60%),
+    radial-gradient(circle at 88% 75%, var(--accent-glow) 0%, transparent 55%),
+    linear-gradient(135deg, var(--accent-soft) 0%, var(--surface-muted) 52%, var(--accent-hero-tint) 100%);
+}
+
+
+/* ==========================================================================
+   8. Mobile Browser & Android Capacitor WebView Responsive / Safe-Area Layer
+   ========================================================================== */
+:root {
+  --sse-safe-top: env(safe-area-inset-top, 0px);
+  --sse-safe-right: env(safe-area-inset-right, 0px);
+  --sse-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sse-safe-left: env(safe-area-inset-left, 0px);
+  --sse-header-height: calc(3.5rem + var(--sse-safe-top));
 }
 
 html,
 body {
-  background-color: var(--ic-bg);
-  color: var(--ic-text-primary);
+  width: 100%;
+  min-width: 320px;
   min-height: 100%;
-  overflow-x: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  max-width: 100vw;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  -webkit-text-size-adjust: 100%;
 }
 
-.ic-sidebar {
-  background: var(--ic-sidebar);
-  border-right: 1px solid var(--ic-border);
+body {
+  min-height: 100dvh;
 }
 
-.ic-mobile-header {
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex-shrink: 0;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rock-solid Fixed Mobile Header (never scrolls away inside Vault Android APK) */
+.sse-mobile-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 3.5rem;
   z-index: 40;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  background: var(--ic-nav);
-  border-bottom: 1px solid var(--ic-border);
-  backdrop-filter: blur(14px);
+  height: var(--sse-header-height);
+  padding-top: var(--sse-safe-top);
+  padding-left: max(0.75rem, var(--sse-safe-left));
+  padding-right: max(0.75rem, var(--sse-safe-right));
+  background-color: var(--surface-sidebar) !important;
+  border-bottom-color: var(--surface-border) !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.ic-mobile-dock {
-  bottom: max(1rem, env(safe-area-inset-bottom));
+html.light .sse-mobile-header {
+  box-shadow: 0 1px 10px rgba(15, 23, 42, 0.06);
 }
 
-.ic-card {
-  background: var(--ic-card);
-  border: 1px solid var(--ic-border);
-  backdrop-filter: blur(12px);
+.sse-main-shell {
+  padding-top: var(--sse-header-height);
 }
 
+.sse-main-content {
+  padding-left: max(0.875rem, var(--sse-safe-left));
+  padding-right: max(0.875rem, var(--sse-safe-right));
+  padding-bottom: calc(6.25rem + var(--sse-safe-bottom));
+}
+
+.sse-main-content-compact {
+  padding-left: max(0.875rem, var(--sse-safe-left));
+  padding-right: max(0.875rem, var(--sse-safe-right));
+  padding-bottom: calc(2.25rem + var(--sse-safe-bottom));
+}
+
+.sse-mobile-dock {
+  bottom: calc(0.875rem + var(--sse-safe-bottom));
+}
+
+.sse-mobile-sheet {
+  max-height: min(86dvh, calc(100dvh - var(--sse-header-height)));
+  padding-bottom: calc(5.75rem + var(--sse-safe-bottom));
+  padding-left: max(1rem, var(--sse-safe-left));
+  padding-right: max(1rem, var(--sse-safe-right));
+}
+
+@media (min-width: 1024px) {
+  .sse-mobile-header {
+    display: none;
+  }
+  .sse-main-shell {
+    padding-top: 0;
+  }
+  .sse-main-content,
+  .sse-main-content-compact {
+    padding-bottom: 3.5rem;
+  }
+}
+
+/* Prevent mobile WebView auto-zoom on form input focus */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([aria-label^="Verification code"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Crisp outer hairline on circular white-ringed GitHub medallions in Light Mode */
+html.light .sse-badge-medallion {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14), 0 6px 16px -4px rgba(15, 23, 42, 0.18) !important;
+}
+
+
+/* ==========================================================================
+   9. SSE Icons Theme-Synced Helpers (All Mapped to Active Theme Palette)
+   ========================================================================== */
+.ic-card,
 .ic-card-solid {
-  background: var(--ic-card-solid);
-  border: 1px solid var(--ic-border);
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--surface-border) !important;
 }
 
 .ic-inset {
-  background: var(--ic-inset);
-  border: 1px solid var(--ic-border);
-}
-
-.ic-row:hover {
-  background: var(--ic-hover);
-}
-
-.ic-divider {
-  border-color: var(--ic-border);
+  background-color: var(--surface-input) !important;
+  border: 1px solid var(--surface-border) !important;
 }
 
 .ic-input {
-  background: var(--ic-inset);
-  border: 1px solid var(--ic-border);
-  color: var(--ic-text-primary);
+  background-color: var(--surface-input) !important;
+  border: 1px solid var(--surface-border) !important;
+  color: #f8fafc;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+html.light .ic-input {
+  color: #0f172a;
 }
 
 .ic-input:focus {
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+  border-color: var(--accent-500) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+.ic-row:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+.ic-divider,
+.ic-divider > :not(:last-child) {
+  border-color: var(--surface-border) !important;
 }
 
 .ic-text-primary {
-  color: var(--ic-text-primary);
+  color: #f8fafc;
 }
-
 .ic-text-secondary {
-  color: var(--ic-text-secondary);
+  color: #cbd5e1;
+}
+.ic-text-muted {
+  color: #94a3b8;
 }
 
-.ic-text-muted {
-  color: var(--ic-text-muted);
+html.light .ic-text-primary {
+  color: #0f172a !important;
+}
+html.light .ic-text-secondary {
+  color: #334155 !important;
+}
+html.light .ic-text-muted {
+  color: #64748b !important;
 }
 
 .ic-checker {
-  background-color: var(--ic-checker-a);
+  background-color: var(--surface-input);
   background-image:
-    linear-gradient(45deg, var(--ic-checker-b) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--ic-checker-b) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--ic-checker-b) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--ic-checker-b) 75%);
+    linear-gradient(45deg, var(--surface-muted) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface-muted) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface-muted) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface-muted) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
@@ -133,32 +719,4 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-}
-
-input[type="checkbox"],
-input[type="radio"] {
-  flex-shrink: 0;
-}
-
-@keyframes sheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-sheet-up {
-  animation: sheetUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }

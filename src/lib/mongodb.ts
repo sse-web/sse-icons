@@ -10,6 +10,8 @@ declare global {
   var _sseIconsMongoPromise: Promise<MongoClient> | undefined;
   // eslint-disable-next-line no-var
   var _sseIconsIndexesReady: Promise<void> | undefined;
+  // eslint-disable-next-line no-var
+  var _sseIconsTaxonomyIndexesReady: Promise<void> | undefined;
 }
 
 function getNormalizedMongoUri(): string | null {
@@ -89,4 +91,25 @@ export async function getIconsCollection(): Promise<Collection<Document>> {
   await globalThis._sseIconsIndexesReady;
 
   return col;
+}
+
+export async function getTaxonomyCollections(): Promise<{
+  categoriesCol: Collection<Document>;
+  tagsCol: Collection<Document>;
+}> {
+  const db = await getDb();
+  const categoriesCol = db.collection<Document>("icon_categories");
+  const tagsCol = db.collection<Document>("icon_tags");
+
+  if (!globalThis._sseIconsTaxonomyIndexesReady) {
+    globalThis._sseIconsTaxonomyIndexesReady = Promise.all([
+      categoriesCol.createIndex({ slug: 1 }, { unique: true }),
+      tagsCol.createIndex({ slug: 1 }, { unique: true }),
+    ])
+      .then(() => undefined)
+      .catch(() => undefined);
+  }
+  await globalThis._sseIconsTaxonomyIndexesReady;
+
+  return { categoriesCol, tagsCol };
 }

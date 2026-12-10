@@ -84,21 +84,37 @@ function NewIconWizardInner() {
   const [error, setError] = useState<string | null>(null);
   const [createdIcon, setCreatedIcon] = useState<IconDetailAdmin | null>(null);
 
-  // Fetch existing collections/categories/tags from server to populate comboboxes
+  // Fetch managed collections, categories & tags from server to populate comboboxes
   useEffect(() => {
-    fetch("/api/admin/icons", { cache: "no-store", credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        if (Array.isArray(d.collections)) {
-          setExistingCollections(
-            d.collections.map((c: { slug: string }) => c.slug)
-          );
-        }
-        if (Array.isArray(d.categories)) setExistingCategories(d.categories);
-        if (Array.isArray(d.popularTags)) setExistingTags(d.popularTags);
-      })
-      .catch(() => {});
+    Promise.all([
+      fetch("/api/admin/icons", { cache: "no-store", credentials: "include" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/categories", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/tags", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([iconsRes, catRes, tagRes]) => {
+      if (Array.isArray(iconsRes?.collections)) {
+        setExistingCollections(
+          iconsRes.collections.map((c: { slug: string }) => c.slug)
+        );
+      }
+      const catNames = Array.isArray(catRes?.categories)
+        ? catRes.categories.map((c: { name: string }) => c.name)
+        : Array.isArray(iconsRes?.categories)
+          ? iconsRes.categories
+          : [];
+      setExistingCategories(catNames);
+      const tagNames = Array.isArray(tagRes?.tags)
+        ? tagRes.tags.map((t: { name: string }) => t.name)
+        : Array.isArray(iconsRes?.popularTags)
+          ? iconsRes.popularTags
+          : [];
+      setExistingTags(tagNames);
+    });
   }, []);
 
   const collectionOptions = useMemo(() => {

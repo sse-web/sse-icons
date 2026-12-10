@@ -118,3 +118,14 @@ export interface ImportFieldMapping {
   urlField: string;
   descriptionField: string;
 }
+
+export interface TaxonomyItem {
+  slug: string;
+  name: string;
+  description: string;
+  color: string;
+  iconCount: number;
+  isManaged: boolean;
+  sampleSvgs: Array<{ slug: string; name: string; svg: string }>;
+  updatedAt: string | null;
+}

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   if (!isMongoConfigured()) {
     return NextResponse.json(
-      { ok: false, service: "SSE Icons", version: "2.0.0", db: "not_configured" },
+      { ok: false, service: "SSE Icons", version: "2.1.0", db: "not_configured" },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -17,7 +17,7 @@ export async function GET() {
     const db = await getDb();
     await db.command({ ping: 1 });
     return NextResponse.json(
-      { ok: true, service: "SSE Icons", version: "2.0.0", db: "connected" },
+      { ok: true, service: "SSE Icons", version: "2.1.0", db: "connected" },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
@@ -25,7 +25,7 @@ export async function GET() {
       {
         ok: false,
         service: "SSE Icons",
-        version: "2.0.0",
+        version: "2.1.0",
         db: "error",
         error: err instanceof Error ? err.message : "Database error",
       },
