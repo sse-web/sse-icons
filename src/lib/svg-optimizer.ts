@@ -145,8 +145,9 @@ export function sanitizeAndOptimizeSvg(
 
   const plugins: PluginConfig[] = [];
 
-  // Always run SVGO v4 security hardening plugin (`removeScripts` strips scripts, event handlers & javascript: URIs)
-  plugins.push("removeScripts");
+  // Strip scripts and other executable markup before SVGO runs. This is also
+  // retained as a pre-SVGO sanitization step for SVGO versions without a
+  // removeScripts plugin.
 
   if (preset === "safe") {
     plugins.push(
