@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root {
+  --ic-bg: #000000;
+  --ic-bg-subtle: #06080d;
+  --ic-nav: rgba(5, 7, 11, 0.94);
+  --ic-card: #090c12;
+  --ic-inset: #111622;
+  --ic-hover: rgba(59, 130, 246, 0.08);
+  --ic-border: #1b202b;
+  --ic-text-primary: #f3f6fc;
+  --ic-text-secondary: #c9d1d9;
+  --ic-text-muted: #7d8590;
+  --ic-checker-a: #111622;
+  --ic-checker-b: #192030;
+}
+
+html.light {
+  --ic-bg: #f6f8fa;
+  --ic-bg-subtle: #eef2f6;
+  --ic-nav: rgba(255, 255, 255, 0.95);
+  --ic-card: #ffffff;
+  --ic-inset: #f3f5f8;
+  --ic-hover: rgba(37, 99, 235, 0.07);
+  --ic-border: #e2e8f0;
+  --ic-text-primary: #0f172a;
+  --ic-text-secondary: #334155;
+  --ic-text-muted: #64748b;
+  --ic-checker-a: #f1f5f9;
+  --ic-checker-b: #e2e8f0;
+}
+
+html,
+body {
+  background-color: var(--ic-bg);
+  color: var(--ic-text-primary);
+  min-height: 100%;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ic-nav {
+  background: var(--ic-nav);
+  border-bottom: 1px solid var(--ic-border);
+  backdrop-filter: blur(12px);
+}
+
+.ic-card {
+  background: var(--ic-card);
+  border: 1px solid var(--ic-border);
+}
+
+.ic-inset {
+  background: var(--ic-inset);
+  border: 1px solid var(--ic-border);
+}
+
+.ic-row:hover {
+  background: var(--ic-hover);
+}
+
+.ic-divider {
+  border-color: var(--ic-border);
+}
+
+.ic-input {
+  background: var(--ic-inset);
+  border: 1px solid var(--ic-border);
+  color: var(--ic-text-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ic-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.ic-text-primary {
+  color: var(--ic-text-primary);
+}
+
+.ic-text-secondary {
+  color: var(--ic-text-secondary);
+}
+
+.ic-text-muted {
+  color: var(--ic-text-muted);
+}
+
+.ic-checker {
+  background-color: var(--ic-checker-a);
+  background-image:
+    linear-gradient(45deg, var(--ic-checker-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--ic-checker-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--ic-checker-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--ic-checker-b) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.ic-svg-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex-shrink: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

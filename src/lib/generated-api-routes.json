@@ -1,0 +1,111 @@
+{
+  "service": "SSE Icons",
+  "generatedAt": "2026-12-10T10:43:58.082246Z",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/admin/icons/[slug]",
+      "service": "SSE Icons",
+      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/icons/[slug]",
+      "service": "SSE Icons",
+      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/icons/[slug]",
+      "service": "SSE Icons",
+      "description": "Inspect, update metadata, publish SemVer versions, toggle deprecation, re-optimize, or delete an icon (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/icons/optimize",
+      "service": "SSE Icons",
+      "description": "Preview SVGO v4 server-side optimization savings before creating or updating an icon (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/icons",
+      "service": "SSE Icons",
+      "description": "List all icons and create new SVGO-optimized icons on the server (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/icons",
+      "service": "SSE Icons",
+      "description": "List all icons and create new SVGO-optimized icons on the server (SSE Admin only).",
+      "protected": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/callback/sse",
+      "service": "SSE Icons",
+      "description": "Complete SSE Accounts OAuth 2.1 callback and resolve SSE Admin permissions.",
+      "protected": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "service": "SSE Icons",
+      "description": "Sign out of SSE Icons and pause automatic silent SSO until next manual login.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "service": "SSE Icons",
+      "description": "Return active SSE Accounts session and admin status for SSE Icons.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/sse/login",
+      "service": "SSE Icons",
+      "description": "Start SSE Accounts OAuth 2.1 PKCE login (supports silent=1 for automatic SSO).",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/endpoints",
+      "service": "SSE Icons",
+      "description": "Auto-discovered list of all SSE Icons API URLs and HTTP methods.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "service": "SSE Icons",
+      "description": "Health and MongoDB connectivity check for SSE Icons.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/icons/[slug]/download",
+      "service": "SSE Icons",
+      "description": "Convert and download an icon (or specific version) in SVG, WebP, PNG, AVIF, JPG, ICO, or All-Formats ZIP.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/icons/[slug]",
+      "service": "SSE Icons",
+      "description": "Fetch full public metadata and all SemVer versions for an icon by slug.",
+      "protected": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/icons",
+      "service": "SSE Icons",
+      "description": "Browse and filter public SVG icons with categories, tags, and deprecation filter.",
+      "protected": false
+    }
+  ]
+}
